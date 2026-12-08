@@ -581,7 +581,7 @@ const defaultPartners: Partner[] = [
   {
     id: "7",
     name: "CISCO",
-    logoUrl: "/images/partners/cisco.webp",
+    logoUrl: "/images/partners/cisco-v2.webp",
     tier: "Select Partner",
   },
   {
