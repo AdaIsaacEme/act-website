@@ -40,13 +40,16 @@ const PartnerCarousel: React.FC = () => {
                 (e.currentTarget as HTMLDivElement).style.animationPlayState = "running";
               }}
             >
-              {displayPartners.map((partner, index) => (
+              {displayPartners.map((partner, index) => {
+                // The Motorola Platinum Channel Partner badge is wide and has small text: give it a wider tile.
+                const isBadge = partner.logoUrl.includes("motorola-platinum");
+                return (
                 <div
                   key={`partner-${partner.id}-${index}`}
                   aria-hidden={index >= partners.length ? true : undefined}
                   style={{
                     flexShrink: 0,
-                    width: "clamp(110px, 18vw, 180px)",
+                    width: isBadge ? "clamp(190px, 30vw, 300px)" : "clamp(110px, 18vw, 180px)",
                     paddingLeft: "clamp(8px, 2vw, 16px)",
                     paddingRight: "clamp(8px, 2vw, 16px)",
                     display: "flex",
@@ -82,7 +85,11 @@ const PartnerCarousel: React.FC = () => {
                       alt={index < partners.length ? partner.name : ""}
                       loading="lazy"
                       decoding="async"
-                      style={partner.logoUrl.includes("/rt.webp") ? {
+                      style={isBadge ? {
+                        maxHeight: "100%",
+                        maxWidth: "100%",
+                        objectFit: "contain",
+                      } : partner.logoUrl.includes("/rt.webp") ? {
                         width: "clamp(70px, 9vw, 100px)",
                         height: "auto",
                         objectFit: "contain",
@@ -133,7 +140,8 @@ const PartnerCarousel: React.FC = () => {
                     {partner.name}
                   </span>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

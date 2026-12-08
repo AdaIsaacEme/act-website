@@ -545,8 +545,8 @@ const defaultPartners: Partner[] = [
   {
     id: "1",
     name: "Motorola Solutions",
-    logoUrl: "/images/partners/motorola-solutions.webp",
-    tier: "Platinum Partner",
+    logoUrl: "/images/partners/motorola-platinum-channel-partner.webp",
+    tier: "Platinum Channel Partner",
   },
   {
     id: "2",
@@ -597,12 +597,6 @@ const defaultPartners: Partner[] = [
     tier: "Partner",
   },
 
-  {
-    id: "10",
-    name: "Thuraya",
-    logoUrl: "/images/partners/thuraya.webp",
-    tier: "Partner",
-  },
 ];
 
 const ContentContext = createContext<AppState | undefined>(undefined);
