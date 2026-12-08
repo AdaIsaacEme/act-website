@@ -1,0 +1,76 @@
+# ACT-ICT Ghana website - server settings for Apache / LiteSpeed hosting.
+# Copied into dist/ by the build. Upload it with the rest of dist/ into the web root (e.g. public_html).
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. Use act-ict.com without "www"
+  RewriteCond %{HTTP_HOST} ^www\.act-ict\.com$ [NC]
+  RewriteRule ^ https://act-ict.com%{REQUEST_URI} [R=301,L]
+
+  # 2. Always use HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # 3. Old WordPress addresses -> new pages (keeps existing Google links working)
+  RewriteRule ^about-us/?$ https://%{HTTP_HOST}/about [R=301,L]
+  RewriteRule ^contact-us/?$ https://%{HTTP_HOST}/contact [R=301,L]
+  RewriteRule ^(two-way-radio|cctv-cameras|networks|gps-tracking)/?$ https://%{HTTP_HOST}/act-ict [R=301,L]
+  RewriteRule ^(motorola|hytera|acti-talk|critical-infrastructure)/?$ https://%{HTTP_HOST}/solutions [R=301,L]
+  RewriteRule ^(blog|comments|feed)(/.*)?$ https://%{HTTP_HOST}/ [R=301,L]
+  RewriteRule ^(wp-admin|wp-login\.php|wp-content|wp-includes|xmlrpc\.php|wp-json)(/.*)?$ - [R=404,L]
+
+  # 4. Clean addresses: /about.html -> /about, and /about/ -> /about
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^ https://%{HTTP_HOST}/ [R=301,L]
+  RewriteCond %{THE_REQUEST} \s/+([^?\s]+?)\.html[\s?] [NC]
+  RewriteRule ^ https://%{HTTP_HOST}/%1 [R=301,L]
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+  # 5. Serve /about from about.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
+
+# 6. Real "page not found" page
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  # 7. Security headers (same as the Vercel version)
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-KOWtRkv/ycNmovQwb/aNTe+KcFq6zJHxyTFCgW/qtvw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+
+  # 8. Caching: pages always fresh; code files kept a year (their names change every update); images a day
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_headers.c>
+  <If "%{REQUEST_URI} =~ m#^/assets/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <ElseIf "%{REQUEST_URI} =~ m#^/images/#">
+    Header set Cache-Control "public, max-age=86400, stale-while-revalidate=86400"
+  </ElseIf>
+</IfModule>
+
+# 9. Correct file types and compression
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType text/javascript .js
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml text/xml application/xml text/plain
+</IfModule>

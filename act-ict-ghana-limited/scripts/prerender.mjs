@@ -10,7 +10,7 @@ const SERVER = path.resolve('dist-server/entry-server.js');
 const { render, PAGES, NOT_FOUND_META, SITE_URL, OG_IMAGE } = await import(pathToFileURL(SERVER).href);
 
 const template = await fs.readFile(path.join(DIST, 'index.html'), 'utf8');
-const DEFAULT_URL = 'https://act-website-six.vercel.app';
+const DEFAULT_URL = 'https://act-ict.com';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function page(meta, appHtml, { noindex = false } = {}) {
